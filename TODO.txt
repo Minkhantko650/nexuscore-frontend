@@ -1,0 +1,60 @@
+============================
+ FULL TODO LIST TO MAKE CHAT WORK
+============================
+
+--- BACKEND (D:\2_16_2026_FastAPI_Project\project2) ---
+
+1. Install missing packages:
+   pip install sqlalchemy psycopg2-binary "passlib[bcrypt]" "python-jose[cryptography]" python-multipart python-dotenv openai langchain-openai langchain-chroma langchain-text-splitters PyPDF2
+
+2. Create vector_store.py (fixes circular import crash):
+   - Move vector_db initialization out of main.py into its own file
+
+3. Fix main.py:
+   - Remove vector_db initialization
+   - Add: from vector_store import vector_db
+
+4. Fix chat.py line 4:
+   - Change: from main import vector_db
+   - To:     from vector_store import vector_db
+
+5. Start Docker (ChromaDB + PostgreSQL):
+   docker compose up -d
+
+6. Start backend:
+   uvicorn main:app --reload
+   (should run on http://localhost:8000)
+
+
+--- FRONTEND (D:\frontend) ---
+
+7. Add chat() function to src/api.ts:
+   - POST /api/chat with { question, top_k: 5 }
+   - Send Bearer token from localStorage
+
+8. Update src/pages/FAQPage.tsx:
+   - When user searches or clicks a question, call chat() from api.ts
+   - Show the real answer from backend in AIAnswerPanel
+   - Instead of using the hardcoded mock answer
+
+9. Start frontend:
+   npm run dev
+   (should run on http://localhost:5173)
+
+
+--- TEST IT WORKS ---
+
+10. Open http://localhost:5173
+11. Register an account, log in
+12. Upload a PDF at http://localhost:8000/upload-pdf (use Swagger UI or Postman)
+13. Go back to the app, type a question, verify you get a real AI answer
+
+
+--- ORDER TO DO THINGS ---
+
+Step 1 first (install packages)
+Step 2, 3, 4 (fix circular import) — ask Claude to do this
+Step 5, 6 (start backend)
+Step 7, 8 (fix frontend) — ask Claude to do this
+Step 9 (start frontend)
+Step 10-13 (test)

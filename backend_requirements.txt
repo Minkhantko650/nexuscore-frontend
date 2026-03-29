@@ -1,0 +1,127 @@
+BACKEND REQUIREMENTS
+====================
+Project: NexusCore FAQ / Help Center
+Date: 2026-03-08
+
+-----------------------------------------------------------------------
+
+1. FAQ / QUESTIONS API
+   - GET  /questions                          Fetch all questions
+   - GET  /questions?category=X&q=query       Filter by category + search
+   - GET  /questions/:id                      Fetch single question detail
+
+   Currently: Hardcoded MOCK_QUESTIONS array in src/pages/FAQPage.tsx (line 10)
+
+-----------------------------------------------------------------------
+
+2. AI ANSWER GENERATION
+   - POST /ai/answer                          Send question, get AI-generated answer
+   - POST /ai/regenerate                      Regenerate answer for a question
+
+   Currently: Answers are pre-written static strings in mock data.
+              Regenerate button in src/components/AIAnswerPanel.tsx (line 145) does nothing.
+
+-----------------------------------------------------------------------
+
+3. SEARCH SUGGESTIONS
+   - GET  /search/suggestions?q=query         Real-time AI-powered suggestions as user types
+
+   Currently: Hardcoded SUGGESTIONS array in src/components/HeroSearch.tsx (line 16)
+
+-----------------------------------------------------------------------
+
+4. FEEDBACK / RATING
+   - POST /feedback                           Submit thumbs up or thumbs down for an answer
+     Body: { questionId, rating: "helpful" | "not_helpful" }
+
+   Currently: Helpful / Not Helpful buttons in src/components/AIAnswerPanel.tsx (line 128) are non-functional.
+
+-----------------------------------------------------------------------
+
+5. VIEW COUNT TRACKING
+   - POST /questions/:id/view                 Increment view count when a question is opened
+
+   Currently: View counts are static numbers in mock data (e.g. 34000 views).
+
+-----------------------------------------------------------------------
+
+6. SOURCES / REFERENCES
+   - GET  /questions/:id/sources              Return real knowledge base sources for a question
+
+   Currently: Hardcoded to ['Knowledge Base v4.2', 'Community Forums', 'Patch Notes 2.1']
+              in src/components/AIAnswerPanel.tsx (line 108)
+
+-----------------------------------------------------------------------
+
+7. CATEGORIES API (Optional)
+   - GET  /categories                         Return list of categories dynamically
+
+   Currently: Hardcoded CATEGORIES array in src/components/CategoryGrid.tsx (line 18)
+
+-----------------------------------------------------------------------
+
+PRIORITY ORDER
+--------------
+HIGH   - FAQ Questions API     (core content is all mock data)
+HIGH   - AI Answer API         (main feature of the app)
+MEDIUM - Search Suggestions    (UX feature)
+MEDIUM - Feedback API          (user engagement)
+LOW    - View Count Tracking   (analytics)
+LOW    - Sources API           (nice-to-have)
+LOW    - Categories API        (optional, low complexity)
+
+-----------------------------------------------------------------------
+
+========================================================================
+CHANGES MADE (2026-03-08)
+========================================================================
+
+1. vite.config.ts
+   - Added Vite proxy: all /api/* requests forward to http://localhost:8000
+   - This connects the React frontend to the FastAPI backend
+
+2. src/api.ts
+   - Changed BASE_URL from "http://localhost:8000" to "/api" (uses Vite proxy)
+   - Fixed getMe() to read token from localStorage automatically
+     (previously required passing token as a parameter)
+
+3. src/App.tsx
+   - Added PrivateRoute component
+   - The main page "/" now redirects to "/login" if no token in localStorage
+   - "/login" and "/register" remain publicly accessible
+
+4. src/components/Header.tsx
+   - Calls getMe() on load to fetch real username from backend
+   - Replaced hardcoded "Alex_V" with real logged-in username
+   - Added Logout button — clears token and redirects to /login
+
+-----------------------------------------------------------------------
+STILL TO DO
+-----------------------------------------------------------------------
+
+AUTH       - DONE
+
+CHAT (next priority):
+  1. src/api.ts
+     - Add chat(question) → POST /chat with auth token
+     - Add getDocuments() → GET /documents
+     - Add searchDocuments(query) → GET /search?q=...
+
+  2. src/pages/FAQPage.tsx
+     - Replace MOCK_QUESTIONS with real GET /documents call on page load
+     - When a question is clicked, call POST /chat to get real AI answer
+
+  3. src/components/AIAnswerPanel.tsx
+     - Display real answer returned from POST /chat (not hardcoded string)
+     - Wire up Regenerate button → call POST /chat again
+     - Wire up Copy button → copy answer text to clipboard
+
+  4. src/components/HeroSearch.tsx
+     - Replace hardcoded SUGGESTIONS with real GET /search?q=... call as user types
+
+REMAINING AFTER CHAT:
+  - Wire up Thumbs up/down feedback buttons
+  - Connect sources/references to real data
+  - View count tracking
+
+-----------------------------------------------------------------------
