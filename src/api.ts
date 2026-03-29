@@ -1,4 +1,4 @@
-const BASE_URL = "/api";
+const BASE_URL = "http://209.38.131.55:8000";
 
 export async function register(username: string, email: string, password: string) {
     const res = await fetch(`${BASE_URL}/auth/register`, {
