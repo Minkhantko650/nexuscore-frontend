@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "/api";
+const BASE_URL = "/api";
 
 export async function register(username: string, email: string, password: string) {
     const res = await fetch(`${BASE_URL}/auth/register`, {
