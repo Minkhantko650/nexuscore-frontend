@@ -1,0 +1,29 @@
+BACKEND-FRONTEND CONNECTION NOTES
+===================================
+
+HOW THE FRONTEND CONNECTS TO THE BACKEND
+-----------------------------------------
+
+1. vite.config.ts  (Proxy Setup)
+   - Routes all /api/* requests to http://localhost:8000
+   - Strips the /api prefix before forwarding
+   - Prevents CORS errors during development
+   - Example: /api/auth/login → http://localhost:8000/auth/login
+
+2. src/api.ts  (API Client / Service Layer)
+   - Central file for all HTTP calls to the backend
+   - Uses BASE_URL = "/api" which triggers the Vite proxy
+   - Auth token is read from localStorage and sent as Bearer token
+   - Current functions:
+       register(username, email, password) → POST /api/auth/register
+       login(username, password)           → POST /api/auth/login
+       getMe()                             → GET  /api/auth/me
+
+REQUEST FLOW
+------------
+React component
+  → calls function in src/api.ts
+  → fetch sends request to /api/...
+  → Vite proxy forwards to http://localhost:8000/...
+  → FastAPI backend responds
+  → response returned to component

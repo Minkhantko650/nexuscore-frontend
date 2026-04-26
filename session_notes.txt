@@ -1,0 +1,68 @@
+============================
+ SESSION NOTES - What We Did
+============================
+
+--- GOAL ---
+Connect the React frontend (D:\frontend) to the FastAPI RAG backend (D:\2_16_2026_FastAPI_Project\project2)
+so that the chat sends real questions to the backend and gets real AI answers from uploaded PDFs.
+
+--- WHAT WAS ALREADY WORKING ---
+- Backend: FastAPI running on http://localhost:8000
+- Backend: ChromaDB (port 8001) and PostgreSQL (port 5433) running via Docker
+- Backend: /chat endpoint existed in chat.py (RAG with OpenAI GPT-4o)
+- Backend: Auth (register/login/JWT) fully done in auth.py
+- Frontend: Login and Register pages connected to backend
+- Frontend: Vite proxy configured (/api/* → http://localhost:8000)
+
+--- CHANGES WE MADE ---
+
+1. src/api.ts
+   - Added a chat() function that calls POST /api/chat
+   - Sends the question and top_k=5 in the request body
+   - Sends the JWT token from localStorage as Bearer token
+
+2. src/pages/FAQPage.tsx
+   - Imported chat() from api.ts
+   - Added two new state variables: aiAnswer and isLoadingAnswer
+   - Added askBackend() function that calls chat() and stores the real answer
+   - Updated handleSearch() to call askBackend() when user types and presses Enter
+   - Updated PopularQuestions onClick to also call askBackend() when a question is clicked
+   - Changed AIAnswerPanel to show "Thinking..." while loading, then the real answer
+   - FIXED LAYOUT BUG: removed duplicate lg:col-span-12 from the left column div
+     (both lg:col-span-12 and lg:col-span-5 were applied at the same time,
+      Tailwind always picked col-span-12 so the answer panel was pushed off screen)
+
+3. src/components/HeroSearch.tsx
+   - Added onKeyDown handler so pressing Enter triggers the search
+   - Without this, typing a question had no way to submit
+
+--- THE MAIN BUG (Layout) ---
+The answer panel was working and the backend was responding correctly (200 OK),
+but the panel was invisible because of conflicting Tailwind classes:
+  BEFORE: className="lg:col-span-12 ... lg:col-span-5"  ← both applied, 12 always won
+  AFTER:  className={selectedQuestion ? 'lg:col-span-5' : 'lg:col-span-12'}
+
+--- HOW THE CHAT WORKS NOW ---
+1. User logs in
+2. User uploads a PDF at http://localhost:8000/docs (Swagger UI) or via /upload-pdf
+3. User types a question in the search bar and presses Enter
+   OR clicks a question from the list
+4. Frontend calls POST /api/chat with the question
+5. Backend searches ChromaDB for relevant PDF chunks
+6. Backend sends chunks + question to GPT-4o
+7. Real AI answer is displayed in the AIAnswerPanel with a typing animation
+
+--- HOW TO START THE PROJECT ---
+# Start Docker (ChromaDB + PostgreSQL)
+cd D:\2_16_2026_FastAPI_Project\project2
+docker compose up -d
+
+# Start backend
+uvicorn main:app --reload
+
+# Start frontend (new terminal)
+cd D:\frontend
+npm run dev
+
+# Open browser
+http://localhost:5173
